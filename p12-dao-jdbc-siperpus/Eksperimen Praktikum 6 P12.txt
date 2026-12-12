@@ -1,0 +1,16 @@
+Eksperimen Praktikum 6 (P12):
+
+1. Tambahkan satu buku, tutup aplikasi, lalu jalankan lagi. Bandingkan dengan perilaku aplikasi Pertemuan 10.
+= Setelah aplikasi dijalankan ulang, buku yang baru ditambahkan masih ada di tabel. Pada Pertemuan 10 buku itu hilang dan tabel kembali ke 5 buku contoh. Bedanya, data sekarang disimpan di tabel buku di MySQL (lewat BukuDaoJdbc), sedangkan di Pertemuan 10 data hanya ada di List dalam memori (BukuDaoMemori) dan ikut hilang saat aplikasi ditutup
+
+2. Pilih buku PBO-001 lalu klik Hapus. Mengapa penghapusan ditolak, dan dari mana pesan tersebut berasal?
+= Penghapusan ditolak karena PBO-001 (id 1) sudah dipakai di tabel peminjaman (foreign key fk_peminjaman_buku), sehingga MySQL menolak DELETE dan melempar SQLIntegrityConstraintViolationException. Pesannya berasal dari BukuDaoJdbc.hapus(): exception itu ditangkap lalu dibungkus menjadi DataAksesException dengan pesan "Buku tidak dapat dihapus karena sudah memiliki riwayat peminjaman." Pesan ini ditangkap oleh jalankan() di BukuController lalu ditampilkan lewat view.tampilkanKesalahan(), bersama detail asli dari MySQL
+
+3. Klik Stop di Laragon, lalu klik tombol Cari. Pesan apa yang muncul? Jalankan kembali MySQL setelahnya.
+= Muncul pesan kesalahan "Data buku gagal dibaca." disertai "Detail: Communications link failure ..." (koneksi ke server MySQL gagal). Aplikasi tidak crash dan tetap terbuka. Hal ini karena SQLException dari JDBC dibungkus menjadi DataAksesException di method query() pada BukuDaoJdbc, lalu ditangkap di satu tempat, yaitu jalankan() pada BukuController, dan diubah menjadi pesan untuk pengguna
+
+4. Di HeidiSQL, jalankan UPDATE buku SET judul = 'Pro Git Edisi 2' WHERE kode = 'GIT-001', lalu klik Cari di aplikasi. Mengapa tabel langsung berubah?
+= Karena aplikasi tidak menyimpan salinan data. Setiap kali Cari diklik, controller memanggil muatData(), lalu DAO menjalankan SELECT baru ke MySQL dan view menampilkan hasil terbarunya. Sumber datanya satu, yaitu database, jadi perubahan dari HeidiSQL (atau dari aplikasi lain) langsung terlihat
+
+5. Ganti kembali new BukuDaoJdbc() menjadi BukuDaoMemori.denganContoh(). Apakah aplikasi masih berjalan saat MySQL mati?
+= Ya, aplikasi tetap berjalan normal dan menampilkan 5 buku contoh walaupun MySQL mati. Karena BukuDaoMemori hanya memakai List di memori dan tidak memanggil Database sama sekali. Perubahan ini juga hanya di satu baris AplikasiBuku, sedangkan BukuController dan view tidak diubah karena keduanya hanya bergantung pada interface BukuDao. Konsekuensinya, data tidak tersimpan ke MySQL dan hilang saat aplikasi ditutup
