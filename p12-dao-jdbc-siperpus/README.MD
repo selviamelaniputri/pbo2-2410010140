@@ -1,26 +1,26 @@
-# Tugas 10 - Class Diagram dan MVC (`p10-mvc-siperpus`)
+# Tugas 12 - Integrasi GUI dan Database dengan DAO (`p12-dao-jdbc-siperpus`)
 
 ## Eksperimen Praktikum 6
 
-**1. Di `AplikasiBuku`, ganti `BukuDaoMemori.denganContoh()` menjadi `new BukuDaoMemori()`. Apa yang tampil saat aplikasi dibuka, dan kelas mana saja yang perlu diubah?**
+**1. Tambahkan satu buku, tutup aplikasi, lalu jalankan lagi. Bandingkan dengan perilaku aplikasi Pertemuan 10.**
 
-Saat aplikasi dijalankan tabel buku tampil kosong dan status di bagian bawah bertuliskan "Menampilkan 0 buku". Kelas yang perlu diubah hanya satu, yaitu AplikasiBuku, tanpa perlu mengubah kelas tampilan maupun controllernya.
+Setelah aplikasi dibuka lagi, buku yang tadi ditambahkan masih ada di tabel. Beda dengan Pertemuan 10 yang bukunya hilang dan balik lagi ke 5 buku contoh. Ini karena sekarang data disimpan di tabel buku di MySQL lewat BukuDaoJdbc, sedangkan di Pertemuan 10 data cuma ada di List dalam memori (BukuDaoMemori) jadi ikut hilang waktu aplikasi ditutup.
 
-**2. Tambahkan buku berkode `PBO-001`. Perhatikan isi dialog yang muncul kembali setelah pesan kesalahan.**
+**2. Pilih buku PBO-001 lalu klik Hapus. Mengapa penghapusan ditolak, dan dari mana pesan tersebut berasal?**
 
-Setelah pesan error ditutup, dialog Tambah Buku kebuka lagi dalam kondisi kosong melompong, jadi mau nggak mau harus ngetik ulang datanya dari awal. Ini karena waktu dialog dipanggil ulang, data ketikan sebelumnya belum ikut dikirim balik ke dialognya.
+Ditolak karena PBO-001 sudah punya riwayat di tabel peminjaman (foreign key fk_peminjaman_buku), jadi MySQL nggak mengizinkan bukunya dihapus dan melempar SQLIntegrityConstraintViolationException. Pesannya berasal dari BukuDaoJdbc.hapus(), exception tadi ditangkap lalu dibungkus jadi DataAksesException dengan pesan "Buku tidak dapat dihapus karena sudah memiliki riwayat peminjaman." Setelah itu pesannya ditangkap jalankan() di BukuController dan ditampilkan lewat view.tampilkanKesalahan() beserta detail aslinya dari MySQL.
 
-**3. Coba pindahkan pemanggilan `dao.hapus` ke dalam `PanelBuku`. Kelas apa yang sekarang harus diimpor oleh `PanelBuku`, dan mengapa hal ini melanggar pola MVC?**
+**3. Klik Stop di Laragon, lalu klik tombol Cari. Pesan apa yang muncul? Jalankan kembali MySQL setelahnya.**
 
-PanelBuku jadi harus mengimpor BukuDao dan BukuDaoMemori jika objeknya dibuat di situ. ini melanggar MVC karena bagian View seharusnya cuma mengurus tampilan, bukan mengakses atau menghapus data langsung.
+Muncul pesan "Data buku gagal dibaca." dengan detail "Communications link failure", artinya aplikasi nggak bisa terhubung ke MySQL. Aplikasinya tidak crash dan tetap bisa dipakai. Ini karena SQLException dibungkus jadi DataAksesException di method query() pada BukuDaoJdbc, lalu ditangkap di satu tempat saja, yaitu jalankan() di BukuController, dan diubah jadi pesan yang gampang dipahami pengguna.
 
-**4. Tambahkan method `List<Buku> stokHabis();` pada interface `BukuDao`. Kelas mana yang langsung gagal dikompilasi, dan mengapa?**
+**4. Di HeidiSQL, jalankan `UPDATE buku SET judul = 'Pro Git Edisi 2' WHERE kode = 'GIT-001'`, lalu klik Cari di aplikasi. Mengapa tabel langsung berubah?**
 
-Kelas yang langsung gagal dikompilasi adalah BukuDaoMemori. alasannya karena kelas tersebut mengimplementasikan BukuDao, sehingga wajib menyediakan isi untuk setiap method yang ada di dalam interface tersebut.
+Karena aplikasi nggak menyimpan salinan data sendiri. Setiap klik Cari, controller memanggil muatData() dan DAO menjalankan SELECT baru ke MySQL, lalu hasil terbarunya ditampilkan di tabel. Jadi sumber datanya cuma satu, yaitu database, dan perubahan dari HeidiSQL langsung kelihatan.
 
-**5. Di tab Design `PanelBuku`, tambahkan tombol `Cetak` ke `tombolPanel` tanpa membuat event. Kelas mana yang perlu diubah agar tombol itu melakukan sesuatu, dan mengapa bukan `PanelBuku`?**
+**5. Ganti kembali `new BukuDaoJdbc()` menjadi `BukuDaoMemori.denganContoh()`. Apakah aplikasi masih berjalan saat MySQL mati?**
 
-Kelas yang perlu diubah adalah BukuController untuk memasang event listener dan logika cetaknya sementara PanelBuku cukup menambahkan getter tombolnya saja. Logika aksi tidak ditaruh di PanelBuku karena dalam pola MVC, penanganan aksi pengguna dan alur program adalah tanggung jawab Controller, bukan View.
+Masih jalan, dan tabelnya menampilkan 5 buku contoh walaupun MySQL mati. Karena BukuDaoMemori cuma memakai List di memori dan tidak memanggil Database sama sekali. Yang diubah juga cuma satu baris di AplikasiBuku, sedangkan BukuController dan view tidak perlu diubah karena keduanya hanya bergantung pada interface BukuDao. Konsekuensinya, data tidak tersimpan ke MySQL dan hilang saat aplikasi ditutup.
 
 ---
 
