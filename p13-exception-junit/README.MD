@@ -22,7 +22,7 @@ Semua 33 unit test berhasil lulus tanpa mengubah file test yang disediakan.
 4. **Hapus anotasi `@BeforeEach` pada `PeminjamanServiceTest`**  
    Saat anotasi dihapus, ada 8 test yang error karena `NullPointerException`. Itu karena method `siapkanData()` tidak dijalankan sebelum tiap test sehingga `service`, `bukuDao`, `buku`, dan `anggota` bernilai `null`. Hanya 4 kasus di `hitungDendaSesuaiHariTerlambat` yang tetap lulus karena `hitungDenda` bersifat `static` dan tidak membutuhkan objek dari `siapkanData()`.
 
-*(Catatan asli juga tersedia pada file [`Jawaban Hasil Eksperimen.md`](Jawaban%20Hasil%20Eksperimen.md).)*
+*[`Jawaban Hasil Eksperimen.md`](Jawaban%20Hasil%20Eksperimen.md)*
 
 ## Deklarasi Penggunaan AI
 
