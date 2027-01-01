@@ -1,4 +1,4 @@
-**Eksperimen Praktimu  4 ( Pertemuan 15 )**
+**Eksperimen Praktikum  4 ( Pertemuan 15 )**
 
 
 
